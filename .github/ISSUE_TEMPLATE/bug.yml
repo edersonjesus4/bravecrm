@@ -1,0 +1,29 @@
+name: Relatar um problema
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Não cole dados reais de clientes, tokens ou senhas."
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez
+      description: Passo a passo para reproduzir (de preferência no modo demonstração)
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que esperava e o que aconteceu
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Navegador e sistema
+      placeholder: "Chrome 140, Windows 11 / Android 14"
+  - type: textarea
+    id: prints
+    attributes:
+      label: Prints ou erros do console

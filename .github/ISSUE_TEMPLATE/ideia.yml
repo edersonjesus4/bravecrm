@@ -1,0 +1,20 @@
+name: Sugerir uma melhoria
+description: Ideia de recurso ou melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve?
+      description: Conte a situação do dia a dia do negócio
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como você imagina a solução?
+  - type: dropdown
+    id: ajuda
+    attributes:
+      label: Quer implementar?
+      options: ["Sim, posso abrir um PR", "Posso ajudar a testar", "Só a ideia mesmo"]

@@ -1,0 +1,12 @@
+{
+  "name": "bravecrm-whatsapp-worker",
+  "private": true,
+  "type": "module",
+  "description": "Conexão do WhatsApp por QR Code (como o WhatsApp Web) para o BraveCRM. Roda como Vercel Daemon.",
+  "scripts": { "start": "node worker.mjs" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "^9.6.0"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "daemons": {
+    "whatsapp": {
+      "root": "worker/",
+      "entrypoint": "Dockerfile",
+      "instances": { "iad1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } },
+      "terminationGracePeriodSeconds": 20,
+      "livenessProbe": { "httpGet": { "port": 8080, "path": "/" }, "initialDelaySeconds": 20, "periodSeconds": 30, "timeoutSeconds": 5, "failureThreshold": 4 }
+    }
+  }
+}
