@@ -2,7 +2,7 @@
 // Cartão do contato (Funil, Carteira e Agenda): nome, valor, origem, etiquetas e ações rápidas.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { brl, contatoNovo, diasSemAtendimento, linkWhatsApp, telefoneTexto } from "@/lib/domain";
+import { brl, contatoNovo, diasParadoNoFunil, diasSemAtendimento, linkWhatsApp, marcoParado, telefoneTexto } from "@/lib/domain";
 import { useStore } from "@/lib/store";
 import { conversationClient } from "@/lib/chat";
 import { useOverlay } from "./overlays";
@@ -10,7 +10,7 @@ import { Avatar } from "./ui";
 import { CANAL_INFO, WhatsAppLogo } from "./icons";
 import type { Client, Opportunity } from "@/lib/types";
 import { BotaoCobrar } from "./cobrar";
-import { AlertTriangle, Bot, CalendarPlus, CheckCircle2, Flame, MessageSquare, MoreVertical, Plus, Snowflake, X } from "lucide-react";
+import { AlertTriangle, Bot, CalendarPlus, CheckCircle2, Flame, Hourglass, MessageSquare, MoreVertical, Plus, Snowflake, X } from "lucide-react";
 
 function desde(iso?: string | null) {
   if (!iso) return "";
@@ -46,6 +46,9 @@ export function ContatoCard({ client: c, op, onPerder, onGanhar, remover, classN
   const origens = [c.origem, canal && canal !== c.origem ? canal : undefined, servico].filter(Boolean) as string[];
   const etapa = op ? d.stages.find((x) => x.id === op.stageId) : undefined;
   const modelo = d.templates.find((t) => t.canal === "whatsapp");
+  // Lead parado no funil: selo a partir de 5 dias sem movimentação (fora de concluído/perda).
+  const diasParado = op && etapa?.tipo !== "concluido" && etapa?.tipo !== "perda" ? diasParadoNoFunil(op) : 0;
+  const marco = marcoParado(diasParado);
 
   function valor() {
     if (!op) return;
@@ -61,7 +64,7 @@ export function ContatoCard({ client: c, op, onPerder, onGanhar, remover, classN
   }
 
   return (
-    <article className={`ct-card ${className}`} {...rest}>
+    <article className={`ct-card${marco && marco >= 15 ? ` ct-card-parado-${marco}` : ""} ${className}`} {...rest}>
       <div className="ct-top">
         <div className="ct-menu-wrap" ref={menuRef}>
           <button type="button" className="ct-icone" aria-label={`Ações de ${c.nome}`} aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreVertical size={18} /></button>
@@ -85,6 +88,7 @@ export function ContatoCard({ client: c, op, onPerder, onGanhar, remover, classN
       {(novo || origens.length > 0) && <div className="ct-origens">{novo && <span className="ct-origem ct-novo">Novo</span>}{origens.slice(0, 3).map((o) => <span key={o} className="ct-origem">{o}</span>)}</div>}
 
       <div className="ct-tags">
+        {marco && <span className={`ct-parado parado-${marco}`} title="Dias sem movimentação no funil"><Hourglass size={12} strokeWidth={2.2} aria-hidden="true" /> Parado há {diasParado} dias</span>}
         {c.temperatura && <span className={`ct-tag temp-${c.temperatura}`}>{c.temperatura === "quente" ? <><Flame size={12} strokeWidth={2.2} aria-hidden="true" /> quente</> : c.temperatura === "frio" ? <><Snowflake size={12} strokeWidth={2.2} aria-hidden="true" /> frio</> : "morno"}</span>}
         {c.etiquetas.filter((t) => !/^Lead (quente|morno|frio)$/.test(t)).slice(0, 4).map((t) => (
           <span key={t} className="ct-tag">{t}{pode && <button type="button" aria-label={`Remover etiqueta ${t}`} onClick={() => s.updateClient(c.id, { etiquetas: c.etiquetas.filter((x) => x !== t) })}><X size={11} /></button>}</span>

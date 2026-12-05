@@ -1,19 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { brl, idade, linkWhatsApp, perdaDoCliente, preencherModelo, telefoneTexto } from "@/lib/domain";
+import { MARCOS_PARADO, brl, diasParadoNoFunil, idade, leadsParados, linkWhatsApp, perdaDoCliente, preencherModelo, telefoneTexto } from "@/lib/domain";
 import { etapasOrdenadas, useStore } from "@/lib/store";
 import { I, WhatsAppLogo } from "@/components/icons";
 import { useOverlay } from "@/components/overlays";
 import { ReadOnlyNotice } from "@/components/ui";
 import { ContatoCard } from "@/components/contato-card";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, XCircle } from "lucide-react";
 
 export default function Funil() {
   const s = useStore();
   const { open } = useOverlay();
   const d = s.data!;
   const [busca, setBusca] = useState("");
+  // Filtro de leads parados (5, 10, 15 ou 30+ dias). ?parados=1 abre já filtrado a partir de 5 dias.
+  const [parados, setParados] = useState<number | null>(null);
+  useEffect(() => { if (new URLSearchParams(location.search).get("parados")) setParados(5); }, []);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const etapas = etapasOrdenadas(d);
@@ -67,6 +70,10 @@ export default function Funil() {
     const c = d.clients.find((x) => x.id === o.clientId);
     if (!c || c.arquivado) return false;
     const q = busca.trim().toLowerCase();
+    if (parados) {
+      const t = d.stages.find((s) => s.id === o.stageId)?.tipo;
+      if (t === "concluido" || t === "perda" || diasParadoNoFunil(o) < parados) return false;
+    }
     return !q || c.nome.toLowerCase().includes(q) || (c.whatsapp ?? "").includes(q.replace(/\D/g, "") || "§");
   });
 
@@ -90,6 +97,20 @@ export default function Funil() {
         </div>
       </div>
       <ReadOnlyNotice />
+      {(() => {
+        const lista = leadsParados(d);
+        if (!lista.length) return null;
+        return (
+          <div className="parados-resumo" role="group" aria-label="Leads parados no funil">
+            <span className="small"><Hourglass size={15} aria-hidden="true" /> <b>Leads parados</b></span>
+            {MARCOS_PARADO.map((m) => {
+              const n = lista.filter((x) => x.dias >= m).length;
+              return <button key={m} type="button" className={`parado-${m}${parados === m ? " on" : ""}`} aria-pressed={parados === m} disabled={!n} onClick={() => setParados(parados === m ? null : m)}>{m}+ dias: {n}</button>;
+            })}
+            {parados && <button type="button" className="link-btn small" onClick={() => setParados(null)}>Mostrar todos</button>}
+          </div>
+        );
+      })()}
 
       <div className="kanban-wrap">
       {bordas.esq && <button className="kanban-nav esq" onClick={() => rolar(-1)} aria-label="Ver etapas à esquerda"><ChevronLeft size={22} /></button>}

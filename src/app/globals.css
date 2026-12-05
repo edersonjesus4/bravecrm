@@ -1449,3 +1449,16 @@ div.dest-item { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }
 .btn-perdidos { background:transparent; color:#D64545; border:1.5px solid #D64545; display:inline-flex; align-items:center; gap:6px; }
 .btn-perdidos:hover { background:color-mix(in srgb, #D64545 12%, transparent); }
 .btn-perdidos .count { background:#D64545; color:#fff; border-radius:999px; padding:0 7px; font-size:12px; min-width:20px; text-align:center; }
+/* ---------- Leads parados no funil ---------- */
+.ct-parado { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.parado-5 { background: #FFF4C2; color: #7A5B00; }
+.parado-10 { background: #FFE2C2; color: #8A4300; }
+.parado-15 { background: #FFC9A3; color: #8A2E00; }
+.parado-30 { background: #FFD1D1; color: #A11B1B; }
+.ct-card-parado-15 { box-shadow: inset 4px 0 0 #E8730C; }
+.ct-card-parado-30 { box-shadow: inset 4px 0 0 #D64545; }
+.parados-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.parados-resumo > span { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.parados-resumo button[class^="parado-"] { border: 1.5px solid transparent; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.parados-resumo button[class^="parado-"].on { border-color: currentColor; }
+.parados-resumo button:disabled { opacity: .45; cursor: default; }

@@ -484,3 +484,37 @@ export function uid(prefixo: string): string {
       : Math.random().toString(36).slice(2, 14);
   return `${prefixo}_${r}`;
 }
+
+/* ---------------- Funil: leads parados ---------------- */
+
+/** Marcos (em dias sem movimentação) que disparam alerta de lead parado. */
+export const MARCOS_PARADO = [5, 10, 15, 30] as const;
+export type MarcoParado = (typeof MARCOS_PARADO)[number];
+
+/** Dias inteiros desde a última atualização da oportunidade. */
+export function diasParadoNoFunil(op: Pick<Opportunity, "atualizadoEm">, hoje = new Date()): number {
+  return Math.max(0, Math.floor((hoje.getTime() - new Date(op.atualizadoEm).getTime()) / DAY_MS));
+}
+
+/** Maior marco atingido, ou null se ainda não chegou a 5 dias. */
+export function marcoParado(dias: number): MarcoParado | null {
+  let marco: MarcoParado | null = null;
+  for (const m of MARCOS_PARADO) if (dias >= m) marco = m;
+  return marco;
+}
+
+/** Oportunidades abertas paradas (fora de concluído/perda), dos mais parados para os menos. */
+export function leadsParados(d: CompanyData, hoje = new Date()): { op: Opportunity; dias: number; marco: MarcoParado }[] {
+  const tipo = (id: string) => d.stages.find((s) => s.id === id)?.tipo;
+  const ativos = new Set(d.clients.filter((c) => !c.arquivado).map((c) => c.id));
+  const out: { op: Opportunity; dias: number; marco: MarcoParado }[] = [];
+  for (const op of d.opportunities) {
+    if (op.arquivada || !ativos.has(op.clientId)) continue;
+    const t = tipo(op.stageId);
+    if (t === "concluido" || t === "perda") continue;
+    const dias = diasParadoNoFunil(op, hoje);
+    const marco = marcoParado(dias);
+    if (marco) out.push({ op, dias, marco });
+  }
+  return out.sort((a, b) => b.dias - a.dias);
+}

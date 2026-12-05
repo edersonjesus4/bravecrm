@@ -6,11 +6,11 @@ import { useStore } from "@/lib/store";
 import { useNotificacoes } from "@/components/use-notificacoes";
 import { ROTULO_TIPO, type Notificacao, type TipoNotif } from "@/lib/notificacoes";
 import { Empty } from "@/components/ui";
-import { AlertTriangle, CalendarCheck, CalendarClock, CheckCheck, ClipboardList, MessageCircleWarning, PhoneMissed, UserRoundX, WifiOff, MessageSquareText, Receipt } from "lucide-react";
+import { AlertTriangle, CalendarCheck, CalendarClock, CheckCheck, ClipboardList, MessageCircleWarning, PhoneMissed, UserRoundX, WifiOff, MessageSquareText, Receipt, Hourglass } from "lucide-react";
 
 const ICONE: Record<TipoNotif, typeof AlertTriangle> = {
   agendamento: CalendarClock, agenda_hoje: CalendarCheck, tarefa: ClipboardList, retorno: UserRoundX,
-  canal: WifiOff, ia: MessageCircleWarning, chamada: PhoneMissed, mensagem: MessageSquareText, cobranca: Receipt,
+  canal: WifiOff, ia: MessageCircleWarning, chamada: PhoneMissed, mensagem: MessageSquareText, cobranca: Receipt, parado: Hourglass,
 };
 
 type Filtro = "nao_lidas" | "todas" | TipoNotif;

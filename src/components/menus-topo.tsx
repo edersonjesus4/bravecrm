@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarCheck, CalendarClock, CheckCheck, ClipboardList, GraduationCap, HelpCircle, LogOut, MessageCircleWarning, MessageSquareText, Moon, Newspaper, PhoneMissed, Receipt, Settings, Sparkles, Sun, UserRound, UserRoundX, Users, WifiOff } from "lucide-react";
+import { Bell, CalendarCheck, CalendarClock, CheckCheck, ClipboardList, GraduationCap, HelpCircle, LogOut, MessageCircleWarning, MessageSquareText, Moon, Newspaper, PhoneMissed, Receipt, Settings, Sparkles, Sun, UserRound, UserRoundX, Users, WifiOff, Hourglass } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { ROTULO_TIPO } from "@/lib/notificacoes";
 import { useNotificacoes } from "./use-notificacoes";
@@ -44,7 +44,7 @@ function tempo(iso: string) {
 
 const ICONE_TIPO: Record<string, typeof Bell> = {
   agendamento: CalendarClock, agenda_hoje: CalendarCheck, tarefa: ClipboardList, retorno: UserRoundX,
-  canal: WifiOff, ia: MessageCircleWarning, chamada: PhoneMissed, mensagem: MessageSquareText, cobranca: Receipt,
+  canal: WifiOff, ia: MessageCircleWarning, chamada: PhoneMissed, mensagem: MessageSquareText, cobranca: Receipt, parado: Hourglass,
 };
 
 export function SinoNotificacoes({ compacto }: { compacto?: boolean }) {

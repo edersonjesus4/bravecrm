@@ -1,5 +1,5 @@
 // Central de notificações: junta tudo o que pede atenção da equipe (calculado a partir dos dados da empresa).
-import { diasSemAtendimento, telefoneTexto } from "./domain";
+import { diasSemAtendimento, leadsParados, telefoneTexto } from "./domain";
 import { horarioTexto, FUSO_PADRAO } from "./agenda-rules";
 import { conversationClient } from "./chat";
 import { aReceber } from "./cobranca";
@@ -7,7 +7,7 @@ import type { Chamada } from "./chamadas";
 import type { CompanyData } from "./types";
 
 export type Prioridade = "alta" | "media" | "info";
-export type TipoNotif = "agendamento" | "agenda_hoje" | "tarefa" | "retorno" | "canal" | "ia" | "chamada" | "mensagem" | "cobranca";
+export type TipoNotif = "agendamento" | "agenda_hoje" | "tarefa" | "retorno" | "canal" | "ia" | "chamada" | "mensagem" | "cobranca" | "parado";
 
 export interface Notificacao {
   id: string;
@@ -24,7 +24,7 @@ export interface Notificacao {
 
 export const ROTULO_TIPO: Record<TipoNotif, string> = {
   agendamento: "Pedidos de agendamento", agenda_hoje: "Agenda de hoje", tarefa: "Tarefas", retorno: "Clientes sem retorno",
-  canal: "Redes sociais", ia: "Alertas da IA", chamada: "Chamadas", mensagem: "Mensagens", cobranca: "Cobrança",
+  canal: "Redes sociais", ia: "Alertas da IA", chamada: "Chamadas", mensagem: "Mensagens", cobranca: "Cobrança", parado: "Leads parados no funil",
 };
 
 const inicioHoje = () => new Date(new Date().setHours(0, 0, 0, 0)).getTime();
@@ -110,6 +110,13 @@ export function calcularNotificacoes(d: CompanyData, extra: { chamadas?: Chamada
   if (sumidos.length) {
     const nomes = sumidos.slice(0, 4).map((c) => `${c.nome} (${diasSemAtendimento(c)} dias)`).join(", ");
     out.push({ id: `rt:${sumidos.length}:${new Date(hoje).toISOString().slice(0, 10)}`, tipo: "retorno", prioridade: "info", titulo: `${sumidos.length} ${sumidos.length === 1 ? "cliente está" : "clientes estão"} há mais de 30 dias sem serviço`, texto: `${nomes}${sumidos.length > 4 ? " e outros" : ""}. Que tal uma campanha de retorno?`, quando: new Date(hoje).toISOString(), href: "/carteira" });
+  }
+
+  // 10) Leads parados no funil: um aviso por oportunidade e por marco (5, 10, 15, 30 dias), que reaparece a cada marco.
+  for (const { op, dias, marco } of leadsParados(d)) {
+    const cli = d.clients.find((c) => c.id === op.clientId);
+    const etapa = d.stages.find((s) => s.id === op.stageId)?.nome ?? "funil";
+    out.push({ id: `pf:${op.id}:${marco}`, tipo: "parado", prioridade: marco >= 15 ? "alta" : marco >= 10 ? "media" : "info", titulo: `${cli?.nome ?? "Lead"} parado há ${dias} dias`, texto: `Sem movimentação em “${etapa}”. Mande uma mensagem ou mova o cartão.`, quando: op.atualizadoEm, href: "/funil?parados=1" });
   }
 
   const peso: Record<Prioridade, number> = { alta: 0, media: 1, info: 2 };
